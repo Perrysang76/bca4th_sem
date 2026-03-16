@@ -233,11 +233,7 @@ $positions = $conn->query("SELECT DISTINCT position FROM candidates");
         </div>
 
         <?php if ($is_session_running): ?>
-            <div class="dashboard-section" style="text-align: center; padding: 60px 20px;">
-                <div style="font-size: 64px; color: var(--warning); margin-bottom: 20px;">
-                    <i class="fas fa-user-secret"></i>
-                </div>
-                <h3 style="color: var(--dark); margin-bottom: 15px;">Live Counting Restricted</h3>
+            <div class="dashboard-section" style="text-align: center; padding: 40px 20px;">
                 <p style="color: #666; max-width: 600px; margin: 0 auto;">To ensure complete election integrity, results are hidden from the administration while the nomination or voting sessions are active. Final tallies will be available once the election period has officially ended.</p>
             </div>
         <?php else: ?>

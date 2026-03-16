@@ -83,7 +83,7 @@ $is_nomination_running = in_array($nomination_status, ['Active', 'Paused', 'Sche
 $is_voting_running = in_array($voting_status, ['Active', 'Paused', 'Scheduled']);
 
 // Only allow adding candidates during an active nomination period
-$can_add_candidate = $is_nomination_running;
+$can_add_candidate = in_array($nomination_status, ['Active', 'Scheduled']);
 
 // Current date for input validation
 $current_date_min = date('Y-m-d\TH:i');

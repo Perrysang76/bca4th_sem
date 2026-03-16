@@ -158,25 +158,28 @@ while ($row = $res->fetch_assoc()) {
 // Calculate voting progress
 $total_positions = count($positions);
 $voted_count = count($voted_candidates);
-$voting_progress = $total_positions > 0 ? round(($voted_count / $total_positions) * 100) : 0;
+$current_progress_position = isset($_GET['position']) ? intval($_GET['position']) : $current_position_index;
+$voting_progress = $total_positions > 0 ? round((max($voted_count, $current_progress_position + 1) / $total_positions) * 100) : 0;
 
 // Check if all votes are completed
-$all_votes_completed = ($voted_count == $total_positions && $total_positions > 0);
+$all_votes_completed = ($voted_count == $total_positions && $total_positions > 0) || isset($_GET['finished']);
 
-// Get current position to show (first unvoted position)
-$current_position_index = 0;
-foreach ($positions as $index => $pos) {
-    if (!in_array($pos['position'], $voted_positions)) {
-        $current_position_index = $index;
-        break;
-    }
-}
+// Get current position to show (allow free navigation)
+$current_position_index = 0; // Default to first position
 
 // Allow navigation via GET parameter
 if (isset($_GET['position']) && is_numeric($_GET['position'])) {
     $req_pos = intval($_GET['position']);
     if ($req_pos >= 0 && $req_pos < $total_positions) {
         $current_position_index = $req_pos;
+    }
+} elseif (!isset($_GET['finished'])) {
+    // If no position specified and not finished, find first unvoted position
+    foreach ($positions as $index => $pos) {
+        if (!in_array($pos['position'], $voted_positions)) {
+            $current_position_index = $index;
+            break;
+        }
     }
 }
 
@@ -1540,9 +1543,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['vote_position'])) {
                             <i class="fas fa-arrow-left"></i> Previous
                         </button>
                         
+                        <button class="nav-btn skip" onclick="skipPosition()" style="background: #f39c12; color: white;">
+                            <i class="fas fa-forward"></i> Skip Position
+                        </button>
+                        
+                        <?php if ($current_position_index == $total_positions - 1): ?>
+                        <button class="nav-btn finish" onclick="finishVoting()" style="background: var(--success); color: white;">
+                            <i class="fas fa-check"></i> Finish Voting
+                        </button>
+                        <?php else: ?>
                         <button class="nav-btn" onclick="nextPosition()" id="nextBtn">
                             Next <i class="fas fa-arrow-right"></i>
                         </button>
+                        <?php endif; ?>
                     </div>
                 <?php 
                     }
@@ -1767,24 +1780,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['vote_position'])) {
         // Navigate to next position
         function nextPosition() {
             if (currentPositionIndex < totalPositions - 1) {
-                // Check if current position is voted
-                if (!votedCandidates[currentPosition]) {
-                    if (!confirm('You have not selected a candidate for this position. Are you sure you want to skip it?')) {
-                        return;
-                    }
-                }
-                
                 currentPositionIndex++;
                 window.location.href = `?position=${currentPositionIndex}#voting-section`;
             } else {
-                // This is the last position, check if all positions are voted
-                if (!votedCandidates[currentPosition]) {
-                    if (!confirm('You have not selected a candidate for this position. Are you sure you want to finish voting?')) {
-                        return;
-                    }
-                }
                 checkAllVotesCompleted();
             }
+        }
+
+        // Skip current position and go to next
+        function skipPosition() {
+            if (currentPositionIndex < totalPositions - 1) {
+                currentPositionIndex++;
+                window.location.href = `?position=${currentPositionIndex}#voting-section`;
+            } else {
+                finishVoting();
+            }
+        }
+
+        // Finish voting
+        function finishVoting() {
+            // Redirect with finished parameter to show completion
+            window.location.href = '?finished=1#voting-section';
         }
 
         // Navigate to previous position
